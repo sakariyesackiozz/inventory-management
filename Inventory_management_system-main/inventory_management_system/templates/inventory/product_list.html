@@ -1,0 +1,318 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Products Management{% endblock %}
+
+{% block content %}
+
+<style>
+    .products-heading {
+        color: #172554;
+        font-weight: 700;
+    }
+
+    .products-subtitle {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .products-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    }
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        border-left: 4px solid #2563eb;
+    }
+
+    .stat-card.danger {
+        border-left-color: #dc2626;
+    }
+
+    .stat-number {
+        font-size: 28px;
+        font-weight: 700;
+        color: #172554;
+    }
+
+    .search-input {
+        border-radius: 8px 0 0 8px !important;
+        padding: 11px;
+    }
+
+    .add-product-btn {
+        background: #2563eb;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 8px;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .add-product-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .products-table thead th {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 13px;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .products-table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .sku-text {
+        color: #64748b;
+    }
+
+    .price-text {
+        font-weight: 600;
+        color: #15803d;
+    }
+
+    .quantity-text {
+        font-weight: 700;
+    }
+
+    .status-available {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-low {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .edit-btn {
+        background: #fef3c7;
+        color: #92400e;
+        border: none;
+    }
+
+    .delete-btn {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: none;
+    }
+</style>
+
+<!-- PAGE HEADING -->
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+    <div>
+        <h2 class="products-heading">Products Management</h2>
+        <p class="products-subtitle mb-0">
+            Manage and monitor your inventory products.
+        </p>
+    </div>
+
+    <a href="{% url 'product_create' %}" class="add-product-btn">
+        <i class="bi bi-plus-circle me-1"></i>
+        Add Product
+    </a>
+
+</div>
+
+<!-- PRODUCT STATISTICS -->
+
+<div class="row mb-4 g-3">
+
+    <div class="col-md-6">
+        <div class="stat-card">
+            <p class="products-subtitle mb-2">Total Products</p>
+            <div class="stat-number">{{ product_count }}</div>
+            <span class="text-primary">
+                <i class="bi bi-box-seam"></i>
+                All inventory products
+            </span>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="stat-card danger">
+            <p class="products-subtitle mb-2">Low Stock Products</p>
+            <div class="stat-number text-danger">
+                {{ low_stock_count }}
+            </div>
+            <span class="text-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                Products needing attention
+            </span>
+        </div>
+    </div>
+
+</div>
+
+<!-- PRODUCTS TABLE -->
+
+<div class="products-panel">
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0">All Products</h5>
+
+        <span class="text-muted small">
+            Showing {{ products|length }} products
+        </span>
+    </div>
+
+    <!-- SEARCH -->
+
+    <form method="GET" class="mb-4">
+
+        <div class="input-group">
+
+            <input
+                type="text"
+                name="q"
+                class="form-control search-input"
+                placeholder="Search product, SKU or category..."
+                value="{{ query }}"
+            >
+
+            <button type="submit" class="btn btn-dark">
+                <i class="bi bi-search me-1"></i>
+                Search
+            </button>
+
+            <a href="{% url 'product_list' %}"
+               class="btn btn-secondary">
+                Clear
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- TABLE -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover products-table">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>
+                        <span class="product-name">
+                            <i class="bi bi-box-seam text-primary me-2"></i>
+                            {{ product.name }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="sku-text">
+                            {{ product.sku }}
+                        </span>
+                    </td>
+
+                    <td>{{ product.category.name }}</td>
+
+                    <td class="price-text">
+                        {{ product.price }}
+                    </td>
+
+                    <td class="quantity-text">
+                        {{ product.quantity }}
+                    </td>
+
+                    <td>
+
+                        {% if product.is_low_stock %}
+
+                            <span class="status-low">
+                                <i class="bi bi-exclamation-circle"></i>
+                                Low Stock
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-available">
+                                <i class="bi bi-check-circle"></i>
+                                Available
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="text-nowrap">
+
+                        <a href="{% url 'product_update' product.pk %}"
+                           class="btn btn-sm edit-btn">
+                            <i class="bi bi-pencil-square"></i>
+                            Edit
+                        </a>
+
+                        <a href="{% url 'product_delete' product.pk %}"
+                           class="btn btn-sm delete-btn">
+                            <i class="bi bi-trash"></i>
+                            Delete
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        No products found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

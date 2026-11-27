@@ -1,0 +1,297 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    .dashboard-title {
+        font-size: 27px;
+        font-weight: 700;
+        color: #172554;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-subtitle {
+        color: #64748b;
+        margin-bottom: 28px;
+    }
+
+    .dashboard-card {
+        background: white;
+        padding: 23px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        border: 1px solid #eef2f7;
+        transition: 0.3s;
+        height: 100%;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .blue-icon {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .green-icon {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .purple-icon {
+        background: #f3e8ff;
+        color: #9333ea;
+    }
+
+    .red-icon {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .card-label {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 18px;
+        margin-bottom: 5px;
+    }
+
+    .card-number {
+        font-size: 30px;
+        font-weight: bold;
+        color: #1e293b;
+    }
+
+    .transaction-card {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        margin-top: 28px;
+    }
+
+    .transaction-card h4 {
+        font-weight: bold;
+        color: #172554;
+    }
+
+    .dashboard-table thead th {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 15px;
+        font-size: 13px;
+    }
+
+    .dashboard-table tbody td {
+        padding: 15px;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .transaction-badge {
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .view-link {
+        text-decoration: none;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-title {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<!-- DASHBOARD HEADING -->
+
+<div class="mb-4">
+    <h2 class="dashboard-title">Dashboard Overview</h2>
+    <p class="dashboard-subtitle">
+        Welcome to your Inventory Management System.
+        Monitor your products and stock easily.
+    </p>
+</div>
+
+<!-- STATISTICS CARDS -->
+
+<div class="row g-4">
+
+    <!-- TOTAL PRODUCTS -->
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dashboard-card">
+
+            <div class="card-top">
+                <div class="card-icon blue-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+            </div>
+
+            <p class="card-label">Total Products</p>
+            <div class="card-number">{{ product_count }}</div>
+
+        </div>
+    </div>
+
+    <!-- CATEGORIES -->
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dashboard-card">
+
+            <div class="card-top">
+                <div class="card-icon green-icon">
+                    <i class="bi bi-folder"></i>
+                </div>
+            </div>
+
+            <p class="card-label">Total Categories</p>
+            <div class="card-number">{{ category_count }}</div>
+
+        </div>
+    </div>
+
+    <!-- TOTAL STOCK -->
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dashboard-card">
+
+            <div class="card-top">
+                <div class="card-icon purple-icon">
+                    <i class="bi bi-boxes"></i>
+                </div>
+            </div>
+
+            <p class="card-label">Total Stock</p>
+            <div class="card-number">{{ total_units }}</div>
+
+        </div>
+    </div>
+
+    <!-- LOW STOCK -->
+
+    <div class="col-md-6 col-lg-3">
+        <div class="dashboard-card">
+
+            <div class="card-top">
+                <div class="card-icon red-icon">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+
+            <p class="card-label">Low Stock Products</p>
+            <div class="card-number text-danger">
+                {{ low_stock_count }}
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- RECENT TRANSACTIONS -->
+
+<div class="transaction-card">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <div>
+            <h4 class="mb-1">Recent Transactions</h4>
+            <small class="text-muted">
+                Latest stock movements
+            </small>
+        </div>
+
+        <a href="/transactions/" class="view-link">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover dashboard-table">
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Transaction Type</th>
+                    <th>Quantity</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in recent_transactions %}
+
+                <tr>
+
+                    <td>
+                        <i class="bi bi-box text-primary me-2"></i>
+                        {{ item.product.name }}
+                    </td>
+
+                    <td>
+                        <span class="transaction-badge">
+                            {{ item.get_transaction_type_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <strong>{{ item.quantity }}</strong>
+                    </td>
+
+                    <td>
+                        {{ item.date|date:"Y-m-d H:i" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                        No transactions available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

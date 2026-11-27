@@ -1,0 +1,98 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Product Form{% endblock %}
+
+{% block content %}
+
+<style>
+    .product-form-card {
+        background: white;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        max-width: 750px;
+    }
+
+    .form-heading {
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    .form-description {
+        color: #64748b;
+    }
+
+    .product-form-card p {
+        margin-bottom: 20px;
+    }
+
+    .product-form-card label {
+        display: block;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .product-form-card input,
+    .product-form-card select,
+    .product-form-card textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        outline: none;
+    }
+
+    .product-form-card input:focus,
+    .product-form-card select:focus,
+    .product-form-card textarea:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .product-form-card .helptext {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .product-form-card .errorlist {
+        color: #dc2626;
+        padding-left: 20px;
+    }
+</style>
+
+<div class="product-form-card">
+
+    <div class="mb-4">
+        <h2 class="form-heading">
+            <i class="bi bi-box-seam text-primary me-2"></i>
+            Product Information
+        </h2>
+
+        <p class="form-description mb-0">
+            Enter the product details below.
+        </p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="d-flex gap-2 flex-wrap mt-4">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-circle me-2"></i>
+                Save Product
+            </button>
+
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary px-4">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
